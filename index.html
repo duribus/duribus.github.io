@@ -147,6 +147,7 @@ h2{font-size:15px;font-weight:700;margin:6px 0 8px;color:var(--mute)}
 .onb ul li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .onb .yes{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
 .onb .no{width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--mute);font:600 14.5px inherit;font-family:inherit;cursor:pointer}
+.rt{margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:light-dark(rgba(12,37,71,.75),rgba(238,246,255,.75))}
 .users{margin:6px 0 0;font-size:12.5px;color:light-dark(rgba(12,37,71,.7),rgba(238,246,255,.7))}
 .users b{font-weight:800;color:var(--headink)}
 .users[hidden]{display:none}
@@ -167,6 +168,7 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
   <div class="top"><h1 class="brand" style="font-size:inherit;margin:0">오늘의 두리버스</h1><span class="date" id="date"></span><span class="pill" id="status"></span></div>
   <p class="users" id="users" hidden></p>
   <div class="next" id="next"></div>
+  <p class="rt">ⓘ 실시간 버스 위치가 아니라 학교 시간표 기준 예정 시간이에요. 실제와 몇 분 차이 날 수 있으니 참고용으로 봐 주세요.</p>
 </header>
 
 <div class="plan" role="group" aria-label="출발·도착">
@@ -222,7 +224,7 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
   <section class="view" id="v-route" hidden>
     <h2 id="routeTitle">노선</h2>
     <ul class="line" id="route"></ul>
-    <p class="note">정류장 사이 약 2분 · 버스 위치는 시간표로 계산한 추정이에요 · 함인섭광장 정류소는 운행하지 않음</p>
+    <p class="note">학교 공식 시간표 기준 · 실시간 위치가 아니에요 · 함인섭광장 정류소는 이번 학기 정차하지 않음</p>
   </section>
 
   <section class="view" id="v-table" hidden>
@@ -242,6 +244,7 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
 
 <footer>
   2026학년도 2학기 교내 순환버스(두리버스) · 월~금 10회 · 9/1~12/21 운행 · 토·일·공휴일·공식휴강일 미운행.<br>
+  표시되는 시간은 버스 실시간 위치가 아닌 학교 시간표 기준 예정 시간이에요. 교통 상황에 따라 실제와 다를 수 있어요.<br>
   시간표는 <a href="https://www.kangwon.ac.kr/ko/conts/198/web.do">강원대 교통안내 페이지</a>에서 2026-11-25에 가져온 내용입니다. 학교 공지로 바뀔 수 있어요.<br>
   <a href="#" id="howLink">앱으로 설치하는 방법</a><br>
   익명 사용 통계(방문 수, 많이 고른 정류장 등)를 수집해요. 이름·연락처 같은 개인정보와 쿠키는 저장하지 않아요. 위치는 가까운 정류장 계산에만 쓰고 저장하거나 보내지 않아요.
