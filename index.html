@@ -198,6 +198,19 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
     <button class="close" id="howClose" type="button">확인</button>
   </div>
 </div>
+<div class="how onb" id="rtn" role="dialog" aria-modal="true" aria-labelledby="rtnTitle" hidden>
+  <div class="box">
+    <div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <h3 id="rtnTitle">버스 시간은 참고용이에요</h3>
+    <p class="sub2">두리버스는 버스 위치를 실시간으로 받아오는 앱이 아니에요.</p>
+    <ul>
+      <li>학교 공식 시간표로 계산한 예정 시간이에요</li>
+      <li>교통 상황에 따라 실제와 몇 분 차이 날 수 있어요</li>
+      <li>정류장에는 조금 여유 있게 나가 주세요</li>
+    </ul>
+    <button class="yes" id="rtnOk" type="button">확인했어요</button>
+  </div>
+</div>
 <div class="how onb" id="onb" role="dialog" aria-modal="true" aria-labelledby="onbTitle" hidden>
   <div class="box">
     <div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
@@ -371,6 +384,12 @@ function openHow(from){howOS(isInApp?"inapp":isIOS?"ios":"android");$("how").hid
 function showInst(){if(isStandalone())return;if(!$("onb").hidden){setTimeout(showInst,1500);return}const until=+(store("duri-inst-hide")||0);if(Date.now()<until)return;$("inst").hidden=false}
 
 // 첫 방문 위치 안내
+// 첫 방문(기존 사용자 포함) 1회: 실시간 아님 안내 → 닫으면 위치 안내로 이어짐
+function noticeRT(next){
+  if(store("duri-rtn")){next();return}
+  $("rtn").hidden=false;track("안내/실시간아님/표시","실시간 아님 안내 표시");
+  $("rtnOk").onclick=()=>{store("duri-rtn","1");$("rtn").hidden=true;track("안내/실시간아님/확인","실시간 아님 안내 확인");setTimeout(next,350)};
+}
 function maybeOnboard(){
   if(store("duri-onb"))return;
   const show=()=>{$("onb").hidden=false;track("위치안내/표시","위치 안내 표시")};
@@ -445,7 +464,7 @@ $("howTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(
 setTimeout(showInst,1200);
 $("onbYes").addEventListener("click",()=>{store("duri-onb","yes");$("onb").hidden=true;track("위치안내/허용","위치 안내에서 허용");locate(true)});
 $("onbNo").addEventListener("click",()=>{store("duri-onb","no");$("onb").hidden=true;track("위치안내/건너뜀","위치 안내 건너뜀")});
-setTimeout(maybeOnboard,700);
+setTimeout(()=>noticeRT(maybeOnboard),700);
 loadUsers();
 $("from").addEventListener("change",e=>setStop(e.target.value));
 $("next").addEventListener("click",e=>{if(e.target.closest(".loc"))locate(true)});
