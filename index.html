@@ -328,10 +328,10 @@ function locate(manual){
   navigator.geolocation.getCurrentPosition(p=>{
     const me=[p.coords.latitude,p.coords.longitude];lastMe=me;if(myDot)myDot.setLatLng(me).addTo(map);
     let best=null,bd=1e9;for(const k of PICK){const d=dist(me,GEO[k]);if(d<bd){bd=d;best=k}}
-    if(bd>1500){nearNote="";if(manual){toast("캠퍼스에서 멀리 있어요. 정류장을 직접 골라주세요.");track("위치/실패/캠퍼스밖","위치 실패")}render();return}
+    if(bd>1500){nearNote="";if(manual){const km=(bd/1000).toFixed(1);toast(`지금 위치가 캠퍼스에서 약 ${km}km 떨어져 있어요. 학교 근처에서 다시 누르거나 정류장을 직접 골라주세요.`);track("위치/실패/캠퍼스밖"+(isInApp?"/인앱":""),"위치 실패")}render();return}
     stop=best;dir=null;if(dest===stop){dest="";store("duri-dest","")}store("duri-stop",stop);nearNote=bd<15?"현재 위치 바로 앞 정류장":`현재 위치에서 가장 가까운 정류장 · 약 ${bd<100?Math.round(bd/10)*10:Math.round(bd/50)*50}m`;
     track("위치/"+(manual?"버튼":"자동")+"/"+best,"가까운 정류장");render();
-  },e=>{if(manual){toast(isInApp?"에타·카톡 같은 앱 안에서는 위치가 막힐 수 있어요. ⋯ 메뉴에서 브라우저로 열어보세요.":e.code===1?"위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해주세요.":"위치를 찾지 못했어요. 잠시 후 다시 눌러주세요.");track("위치/실패/"+(e.code===1?"권한거부":e.code===3?"시간초과":"오류"),"위치 실패")}render()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  },e=>{if(manual){toast(isInApp?"인스타·에타·카톡 같은 앱 안에서는 위치가 막힐 수 있어요. ⋯ 메뉴에서 브라우저로 열어보세요.":e.code===1?"위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해주세요.":"위치를 찾지 못했어요. 잠시 후 다시 눌러주세요.");track("위치/실패/"+(e.code===1?"권한거부":e.code===3?"시간초과":"오류")+(isInApp?"/인앱":""),"위치 실패")}render()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
 }
 
 const LBL={"글로벌경영관":"bottom","경영대2호관":"top","미래광장":"left","의생대":"right","미래도서관":"right","동생대2호관":"top","백록관":"left","새롬관":"bottom"};
@@ -372,7 +372,7 @@ function retention(){
 const UA=navigator.userAgent||"";
 const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
-const isInApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(UA);
+const isInApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|everytime/i.test(UA);
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;showInst()});
 const STEPS={
@@ -392,6 +392,8 @@ function noticeRT(next){
 }
 function maybeOnboard(){
   if(store("duri-onb"))return;
+  // 인스타·에타·카톡 등 앱 안 브라우저는 위치가 자주 막혀서 동의 팝업 생략 (현재 위치 버튼은 그대로 사용 가능)
+  if(isInApp){track("위치안내/인앱생략","인앱 브라우저라 위치 안내 생략");return}
   const show=()=>{$("onb").hidden=false;track("위치안내/표시","위치 안내 표시")};
   try{if(navigator.permissions){navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"){store("duri-onb","granted");return}if(r.state==="denied"){store("duri-onb","denied");return}show()}).catch(show);return}}catch(e){}
   show();
