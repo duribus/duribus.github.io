@@ -131,6 +131,7 @@ h2{font-size:15px;font-weight:700;margin:6px 0 8px;color:var(--mute)}
 .how{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,15,30,.45)}
 .how[hidden]{display:none}
 .how .box{width:100%;max-width:480px;background:var(--card);border-radius:18px 18px 0 0;padding:20px 20px calc(18px + var(--sab))}
+.how .esc{width:100%;min-height:48px;margin:4px 0 8px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:15.5px;font-family:inherit;cursor:pointer}
 .how h3{margin:0 0 4px;font-size:18px}.how .sub2{margin:0 0 14px;color:var(--mute);font-size:13.5px}
 .how ol{margin:0;padding:0;list-style:none;counter-reset:s}
 .how li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
@@ -185,7 +186,7 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
 </div>
 <div class="inst" id="inst" hidden>
   <img src="icon-192.png" alt="">
-  <div><b>앱으로 설치하기</b>홈 화면에서 바로 열 수 있어요</div>
+  <div id="instTxt"><b>앱으로 설치하기</b>홈 화면에서 바로 열 수 있어요</div>
   <button class="go" id="instGo" type="button">설치</button>
   <button class="x" id="instX" type="button" aria-label="설치 안내 닫기">×</button>
 </div>
@@ -193,8 +194,9 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
   <div class="box">
     <h3 id="howTitle">홈 화면에 추가하기</h3>
     <p class="sub2" id="howSub">설치나 로그인 없이, 앱처럼 바로 열려요</p>
-    <div class="tabs2" id="howTabs"><button type="button" data-os="ios">아이폰</button><button type="button" data-os="android">안드로이드</button><button type="button" data-os="inapp">카톡·인스타에서 열었을 때</button></div>
+    <div class="tabs2" id="howTabs"><button type="button" data-os="ios">아이폰</button><button type="button" data-os="android">안드로이드</button><button type="button" data-os="inapp">인스타·에타·카톡에서 열었을 때</button></div>
     <ol id="howSteps"></ol>
+    <button class="esc" id="howEsc" type="button" hidden>브라우저로 바로 열기</button>
     <button class="close" id="howClose" type="button">확인</button>
   </div>
 </div>
@@ -378,10 +380,28 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPro
 const STEPS={
   ios:["<b>Safari</b>로 이 페이지를 열어요","아래쪽 <b>공유</b> 버튼 <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12M8 7l4-4 4 4'/><path d='M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'/></svg> 을 눌러요","목록을 내려 <b>홈 화면에 추가</b>를 누르고 <b>추가</b>"],
   android:["<b>크롬</b>으로 이 페이지를 열어요","오른쪽 위 <b>⋮</b> 메뉴를 눌러요","<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르면 끝"],
-  inapp:["카톡·인스타 안에서는 설치가 안 돼요","오른쪽 위(또는 아래) <b>⋯</b> 메뉴에서 <b>다른 브라우저로 열기</b>","열린 브라우저에서 아이폰·안드로이드 방법대로 추가해요"]};
-function howOS(os){$("howSteps").innerHTML=STEPS[os].map(x=>`<li><span>${x}</span></li>`).join("");document.querySelectorAll("#howTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.os===os))}
+  inapp:["인스타·에타·카톡 안에서는 설치가 안 돼요","오른쪽 위(또는 아래) <b>⋯</b> 메뉴에서 <b>다른 브라우저로 열기</b>","열린 브라우저에서 아이폰·안드로이드 방법대로 추가해요"]};
+function howOS(os){$("howSteps").innerHTML=STEPS[os].map(x=>`<li><span>${x}</span></li>`).join("");document.querySelectorAll("#howTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.os===os));$("howEsc").hidden=!(os==="inapp"&&canEscape)}
 function openHow(from){howOS(isInApp?"inapp":isIOS?"ios":"android");$("how").hidden=false;track("설치안내/열기/"+from,"설치 안내 열기")}
-function showInst(){if(isStandalone())return;if(!$("onb").hidden){setTimeout(showInst,1500);return}const until=+(store("duri-inst-hide")||0);if(Date.now()<until)return;$("inst").hidden=false}
+// 인앱 브라우저 탈출: 카톡(전용 링크)·라인(파라미터)·안드로이드(크롬 intent). 아이폰 인스타·에타는 강제 불가 → 안내
+const isKakao=/KAKAOTALK/i.test(UA),isLine=/Line\//i.test(UA),isAndroid=/Android/i.test(UA);
+const canEscape=isInApp&&(isKakao||isLine||isAndroid);
+const inAppName=isKakao?"카톡":isLine?"라인":/Instagram/i.test(UA)?"인스타":/everytime/i.test(UA)?"에타":/NAVER/i.test(UA)?"네이버":"기타";
+function escapeInApp(from){
+  track("인앱탈출/"+from+"/"+inAppName+(isAndroid?"/안드로이드":"/아이폰"),"인앱 브라우저에서 브라우저로 열기");
+  const u=location.href;
+  setTimeout(()=>{
+    if(isKakao)location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(u);
+    else if(isLine)location.href=u+(u.includes("?")?"&":"?")+"openExternalBrowser=1";
+    else location.href="intent://"+u.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";
+  },150);
+}
+let instShown=false;
+function showInst(){if(isStandalone()||instShown)return;if(!$("onb").hidden||!$("rtn").hidden){setTimeout(showInst,1500);return}const until=+(store("duri-inst-hide")||0);if(Date.now()<until)return;
+  if(isInApp){$("instTxt").innerHTML=canEscape?`<b>${isAndroid?"크롬":"브라우저"}에서 열면 설치돼요</b>지금 화면에서는 홈 화면 추가가 안 돼요`:"<b>앱으로 쓰려면</b>사파리로 먼저 열어야 해요";$("instGo").textContent=canEscape?(isAndroid?"크롬으로 열기":"브라우저로 열기"):"방법 보기"}
+  instShown=true;$("inst").hidden=false;
+  track("설치배너/표시/"+((!store("duri-first")||store("duri-first")===kst().ymd)?"첫방문":"재방문")+(isInApp?"/인앱":""),"설치 배너 표시");
+}
 
 // 첫 방문 위치 안내
 // 첫 방문(기존 사용자 포함) 1회: 실시간 아님 안내 → 닫으면 위치 안내로 이어짐
@@ -457,9 +477,10 @@ function setStop(v){nearNote="";stop=v;dir=null;if(dest===stop){dest="";store("d
 document.querySelector(".plan").addEventListener("click",e=>{const b=e.target.closest(".mapbtn");if(b)openMap(b.dataset.map)});
 $("sheetClose").addEventListener("click",closeMap);
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("sheet").hidden)closeMap();$("how").hidden=true;if(!$("onb").hidden){$("onb").hidden=true;store("duri-onb","no")}});
-$("instGo").addEventListener("click",async()=>{if(deferredPrompt&&!isInApp){deferredPrompt.prompt();const r=await deferredPrompt.userChoice;track("설치/프롬프트/"+(r&&r.outcome==="accepted"?"수락":"거절"),"설치 프롬프트");deferredPrompt=null;if(r&&r.outcome==="accepted")$("inst").hidden=true}else openHow("배너")});
+$("instGo").addEventListener("click",async()=>{if(canEscape){escapeInApp("배너");return}if(deferredPrompt&&!isInApp){deferredPrompt.prompt();const r=await deferredPrompt.userChoice;track("설치/프롬프트/"+(r&&r.outcome==="accepted"?"수락":"거절"),"설치 프롬프트");deferredPrompt=null;if(r&&r.outcome==="accepted")$("inst").hidden=true}else openHow("배너")});
 $("instX").addEventListener("click",()=>{$("inst").hidden=true;store("duri-inst-hide",String(Date.now()+7*864e5));track("설치안내/닫기","설치 배너 닫기")});
 $("howLink").addEventListener("click",e=>{e.preventDefault();openHow("하단")});
+$("howEsc").addEventListener("click",()=>escapeInApp("안내창"));
 $("howClose").addEventListener("click",()=>{$("how").hidden=true});
 $("how").addEventListener("click",e=>{if(e.target.id==="how")$("how").hidden=true});
 $("howTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)howOS(b.dataset.os)});
