@@ -162,6 +162,14 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
 </style>
 <link rel="canonical" href="https://duribus.github.io/">
 <script data-goatcounter="https://duribus.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- Google Analytics 4 (GoatCounter와 병행). #toggle-goatcounter로 내 방문 제외 설정하면 GA도 같이 제외 -->
+<script>
+(function(){var skip=false;try{skip=localStorage.getItem("skipgc")==="t"}catch(e){}
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+if(skip){window.gtag=function(){};return}
+gtag("js",new Date());gtag("config","G-F9GMZXLLFH");
+var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-F9GMZXLLFH";document.head.appendChild(s)})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -262,7 +270,7 @@ nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;
   표시되는 시간은 버스 실시간 위치가 아닌 학교 시간표 기준 예정 시간이에요. 교통 상황에 따라 실제와 다를 수 있어요.<br>
   시간표는 <a href="https://www.kangwon.ac.kr/ko/conts/198/web.do">강원대 교통안내 페이지</a>에서 2026-11-25에 가져온 내용입니다. 학교 공지로 바뀔 수 있어요.<br>
   <a href="#" id="howLink">앱으로 설치하는 방법</a><br>
-  익명 사용 통계(방문 수, 많이 고른 정류장 등)를 수집해요. 이름·연락처 같은 개인정보와 쿠키는 저장하지 않아요. 위치는 가까운 정류장 계산에만 쓰고 저장하거나 보내지 않아요.
+  서비스 개선을 위해 사용 통계(방문 수, 많이 고른 정류장 등)를 수집해요. 이름·연락처 같은 개인정보는 받지 않아요. 통계 도구로 GoatCounter(쿠키 없음)와 Google Analytics(쿠키 사용)를 함께 써요. 위치는 가까운 정류장 계산에만 쓰고 저장하거나 보내지 않아요.
 </footer>
 
 <nav class="tabs" role="tablist">
@@ -291,7 +299,10 @@ let view=["home","route","table"].includes(store("duri-view"))?store("duri-view"
 let lastMe=null,map=null,myDot=null,mapMode="from",marks={};
 let peekDate=null,pickedRun=null,showPast=false,nearNote="",dir=null;
 let dest=PICK.includes(store("duri-dest"))?store("duri-dest"):"";if(dest===stop)dest="";
-const track=(path,title)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title,event:true})}catch(e){}};
+// GA4 이벤트 이름은 영문만 가능 → 경로 앞부분으로 영문 이름을 정하고, 한글 원래 경로는 detail 파라미터로 보냄
+const GA_EV=[["안내/실시간아님/확인","notice_ok"],["안내/실시간아님/표시","notice_view"],["위치안내/허용","loc_prompt_allow"],["위치안내/건너뜀","loc_prompt_skip"],["위치안내/인앱생략","loc_prompt_inapp_skip"],["위치안내/표시","loc_prompt_view"],["위치/실패","loc_fail"],["위치/클릭","loc_click"],["위치/","loc_found"],["설치배너/표시","install_banner_view"],["설치안내/열기","install_guide_open"],["설치안내/닫기","install_banner_close"],["설치/프롬프트","install_prompt"],["설치","app_install"],["인앱탈출","inapp_escape"],["방문/첫방문","visit_first"],["방문/재방문","visit_return"],["재방문/","return_gap"],["방문일수/","visit_days"],["시작정류장/","start_stop"],["시작/","launch_mode"],["도착지/","dest_select"],["정류장/","stop_select"],["탭/","tab_view"],["회차/","run_select"],["지도열기/","map_open"],["출발도착바꾸기","swap_stops"],["지난시간보기","past_times"],["날짜보기","date_peek"],["정확도/","accuracy_feedback"],["의견폼열기","feedback_form"]];
+const track=(path,title)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title,event:true})}catch(e){}
+  try{const m=GA_EV.find(([p])=>path.startsWith(p));if(window.gtag)gtag("event",m?m[1]:"duri_other",{detail:path,detail_group:path.split("/")[0]})}catch(e){}};
 
 function kst(){const d=new Date(Date.now()+9*3600e3);return{ymd:d.toISOString().slice(0,10),min:d.getUTCHours()*60+d.getUTCMinutes()}}
 function dayInfo(ymd){const[y,mo,da]=ymd.split("-").map(Number);const dow=new Date(Date.UTC(y,mo-1,da)).getUTCDay();
